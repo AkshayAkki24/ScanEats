@@ -1,34 +1,38 @@
 package com.scan.eats.controller;
 
 import com.scan.eats.model.Restaurant;
-import com.scan.eats.repository.RestaurantRepository;
+import com.scan.eats.service.RestaurantService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:3000") //React Frontend
+@CrossOrigin(origins = "http://localhost:3000")  // allow React frontend
 @RestController
-@RequestMapping("/api/restraurants")
+@RequestMapping("/api/restaurants")
 public class RestaurantController {
 
-    private final RestaurantRepository repo;
+    @Autowired
+    RestaurantService restaurantService;
 
-    public RestaurantController(RestaurantRepository repo){
-        this.repo = repo;
-    }
 
     @GetMapping
-    public List<Restaurant> getAll(){
-        return repo.findAll();
+    public List<Restaurant> getAllRestaurants() {
+        return restaurantService.getAllRestaurants();
+    }
+
+    @GetMapping("/{id}")
+    public Restaurant getRestaurantById(@PathVariable Long id) {
+        return restaurantService.getRestaurantById(id);
     }
 
     @PostMapping
-    public Restaurant addRestraurant(@RequestBody Restaurant restaurant){
-        return repo.save(restaurant);
+    public Restaurant addRestaurant(@RequestBody Restaurant restaurant) {
+        return restaurantService.addRestaurant(restaurant);
     }
 
-    @DeleteMapping
-    public void deleteRestraurant(@PathVariable Long id){
-        repo.deleteById(id);
+    @DeleteMapping("/{id}")
+    public void deleteRestaurant(@PathVariable Long id) {
+        restaurantService.deleteRestaurant(id);
     }
 }
