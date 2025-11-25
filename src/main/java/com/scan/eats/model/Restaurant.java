@@ -2,6 +2,7 @@ package com.scan.eats.model;
 
 import jakarta.persistence.*;
 
+
 public class Restaurant {
 
     private Long id;
