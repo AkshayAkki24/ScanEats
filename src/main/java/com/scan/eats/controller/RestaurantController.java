@@ -7,32 +7,32 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:3000")  // allow React frontend
+//@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/api/restaurants")
 public class RestaurantController {
+    private final RestaurantService service;
 
-    @Autowired
-    RestaurantService restaurantService;
-
+    public RestaurantController(RestaurantService service) { this.service = service; }
 
     @GetMapping
-    public List<Restaurant> getAllRestaurants() {
-        return restaurantService.getAllRestaurants();
+    public List<Restaurant> getAll() {
+        return service.getAllRestaurants();
     }
 
     @GetMapping("/{id}")
-    public Restaurant getRestaurantById(@PathVariable Long id) {
-        return restaurantService.getRestaurantById(id);
+    public Restaurant getById(@PathVariable Long id) {
+        return service.getRestaurantById(id);
     }
 
     @PostMapping
-    public Restaurant addRestaurant(@RequestBody Restaurant restaurant) {
-        return restaurantService.addRestaurant(restaurant);
+    public void add(@RequestBody Restaurant r) {
+        service.addRestaurant(r);
     }
 
     @DeleteMapping("/{id}")
-    public void deleteRestaurant(@PathVariable Long id) {
-        restaurantService.deleteRestaurant(id);
+    public void delete(@PathVariable Long id) {
+        service.deleteRestaurant(id);
     }
 }
+
