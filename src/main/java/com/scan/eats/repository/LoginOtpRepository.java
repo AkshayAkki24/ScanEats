@@ -35,20 +35,37 @@ public class LoginOtpRepository {
     }
 
     public Optional<LoginOtp> findLatestValidOtp(Long userId, String code) {
+
         String sql = """
-                SELECT id, user_id AS userId, otp_code AS otpCode, channel, expires_at AS expiresAt, used 
-                FROM login_otp 
-                WHERE user_id = :userId AND otp_code = :code AND used = FALSE
-                ORDER BY created_at DESC LIMIT 1
-                """;
-        return jdbc.query(sql,
-                        new BeanPropertyRowMapper<>(LoginOtp.class),
-                        userId, code)
-                .stream().findFirst();
+        SELECT *
+        FROM login_otp
+        WHERE user_id = ?
+          AND otp_code = ?
+          AND used = FALSE
+          AND expires_at > CURRENT_TIMESTAMP
+        ORDER BY created_at DESC
+        LIMIT 1
+    """;
+
+        return jdbc.query(sql, rs -> {
+            if (rs.next()) {
+                LoginOtp otp = new LoginOtp();
+                otp.setId(rs.getLong("id"));
+                otp.setUserId(rs.getLong("user_id"));
+                otp.setOtpCode(rs.getString("otp_code"));
+                otp.setUsed(rs.getBoolean("used"));
+                otp.setExpiresAt(rs.getTimestamp("expires_at").toLocalDateTime());
+                return Optional.of(otp);
+            }
+            return Optional.empty();
+        }, userId, code);
     }
 
-    public void markUsed(Long id) {
-        String sql = "UPDATE login_otp SET used = TRUE WHERE id = :id";
-        jdbc.update(sql, id);
+    public void markUsed(Long otpId) {
+        jdbc.update(
+                "UPDATE login_otp SET used = TRUE WHERE id = :id",
+                otpId
+        );
     }
+
 }

@@ -16,6 +16,7 @@ import com.scan.eats.model.User;
 import com.scan.eats.repository.LoginOtpRepository;
 import com.scan.eats.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -92,20 +93,31 @@ public class AuthService {
 //            System.out.println("[AuthService] Unknown channel, OTP: " + otp);
 //        }
     }
+    @Transactional
+    public boolean verifyOtpAndConsume(String username, String code) {
 
-    public boolean varifyOtpAndConsume(String username, String code){
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new RuntimeException(" User not found"));
-        Optional<LoginOtp> o = otpRepository.findLatestValidOtp(user.getId(), code);
-        if(o.isEmpty())
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Optional<LoginOtp> optionalOtp =
+                otpRepository.findLatestValidOtp(user.getId(), code);
+
+        if (optionalOtp.isEmpty()) {
             return false;
-        LoginOtp otp = o.get();
-        if(otp.isUsed())
-            return false;
-        if(otp.getExpiresAt().isBefore(LocalDateTime.now()))
-            return false;
+        }
+
+        LoginOtp otp = optionalOtp.get();
+
+        // Safety checks (extra guard)
+        if (otp.isUsed()) return false;
+        if (otp.getExpiresAt().isBefore(LocalDateTime.now())) return false;
+
+        // Consume OTP
         otpRepository.markUsed(otp.getId());
+
         return true;
     }
+
 
     public void forgotPasswordSendotp(String email){
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));

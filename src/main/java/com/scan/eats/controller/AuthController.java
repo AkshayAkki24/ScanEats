@@ -36,16 +36,23 @@ public class AuthController {
         return Map.of("status", "OK", "message","OTP sent");
     }
 
-    @PostMapping("varify-otp")
-    public Map<String,Object> verifyotp(@RequestBody Map<String,String> body){
+    @PostMapping("/verify-otp")
+    public Map<String,Object> verifyOtp(@RequestBody Map<String,String> body){
         String username = body.get("username");
         String otp = body.get("otp");
-        boolean ok = authService.varifyOtpAndConsume(username, otp);
-        if(!ok)
+
+        boolean ok = authService.verifyOtpAndConsume(username, otp);
+        if (!ok) {
             return Map.of("valid", false);
+        }
+
         String token = jwtUtil.generateToken(username);
-        return Map.of("valid",true,"token",token);
+        return Map.of(
+                "valid", true,
+                "token", token
+        );
     }
+
 
     @PostMapping("/forgot-password")
     public Map<String,String> forgot(@RequestBody Map<String,String> body){
